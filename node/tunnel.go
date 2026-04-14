@@ -19,6 +19,7 @@ type Node struct {
 	PrivateKey          ed25519.PrivateKey
 	Certificate         *common.Certificate
 	ControllerAddr      string
+	PolicyAPI           string
 	ControllerPublicKey ed25519.PublicKey
 	ListenPort          int
 	Peers               map[string]*PeerConnection
@@ -35,22 +36,8 @@ type PeerConnection struct {
 	LastUsed    time.Time
 }
 
-// GetCertificate returns the node's current certificate
-func (n *Node) GetCertificate() *common.Certificate {
-	n.certMu.RLock()
-	defer n.certMu.RUnlock()
-	return n.Certificate
-}
-
-// SendMessage sends a message through an established connection
-func (n *Node) SendMessage(conn net.Conn, message string) error {
-	msg := map[string]string{"message": message}
-	encoder := json.NewEncoder(conn)
-	return encoder.Encode(msg)
-}
-
 // NewNode creates a new node
-func NewNode(serviceName, controllerAddr string, listenPort int) (*Node, error) {
+func NewNode(serviceName, controllerAddr, policyAPI string, listenPort int) (*Node, error) {
 	publicKey, privateKey, err := common.GenerateKeypair()
 	if err != nil {
 		return nil, fmt.Errorf("failed to generate keypair: %w", err)
@@ -64,6 +51,7 @@ func NewNode(serviceName, controllerAddr string, listenPort int) (*Node, error) 
 		PublicKey:      publicKey,
 		PrivateKey:     privateKey,
 		ControllerAddr: controllerAddr,
+		PolicyAPI:      policyAPI,
 		ListenPort:     listenPort,
 		Peers:          make(map[string]*PeerConnection),
 		logs:           []common.ConnectionLog{},
@@ -281,6 +269,9 @@ func (n *Node) handlePeerConnection(conn net.Conn) {
 			break
 		}
 		// Echo data back (demo)
+		fmt.Printf("\n📥 MESSAGE RECEIVED from %s: %s\n", tunnelReq.FromService, string(buf[:nBytes]))
+		fmt.Printf("\n[%s] > ", n.ServiceName)
+
 		conn.Write(buf[:nBytes])
 	}
 }

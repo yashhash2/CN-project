@@ -23,7 +23,7 @@ func main() {
 	// Create policy engine with reference to auth server
 	policy := NewPolicyEngine(authServer)
 	policy.PrintPolicy()
-	
+
 	// Update auth server with policy reference
 	authServer.policy = policy
 
@@ -84,7 +84,7 @@ func startHTTPAPI(port int, policy *PolicyEngine, authServer *AuthServer) {
 		if r.Method == "OPTIONS" {
 			return
 		}
-		
+
 		if r.Method == "GET" {
 			logs := authServer.GetSystemLogs()
 			w.Header().Set("Content-Type", "application/json")
@@ -97,7 +97,7 @@ func startHTTPAPI(port int, policy *PolicyEngine, authServer *AuthServer) {
 		if r.Method == "OPTIONS" {
 			return
 		}
-		
+
 		if r.Method == "GET" {
 			policies := policy.GetPolicies()
 			// Convert to flat list for frontend
@@ -122,7 +122,7 @@ func startHTTPAPI(port int, policy *PolicyEngine, authServer *AuthServer) {
 		if r.Method == "OPTIONS" {
 			return
 		}
-		
+
 		if r.Method != "POST" {
 			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 			return
@@ -151,7 +151,7 @@ func startHTTPAPI(port int, policy *PolicyEngine, authServer *AuthServer) {
 		if r.Method == "OPTIONS" {
 			return
 		}
-		
+
 		if r.Method != "POST" {
 			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 			return
